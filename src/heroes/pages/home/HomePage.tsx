@@ -47,7 +47,7 @@ const HomePage =() => {
           });
         }
 
-  // Queries (tanStack)
+  // Consumir datos de API con useQuery de Tanstack 
 
     const {data:heroesResponse} = useQuery({
         queryKey:['heroes', {page, limit} ],

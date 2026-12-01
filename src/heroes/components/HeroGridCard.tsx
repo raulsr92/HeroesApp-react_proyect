@@ -84,7 +84,15 @@ const HeroGridCard = ({heroe}:Props) => {
                   <h3 className="font-bold text-lg leading-tight">{heroe.alias}</h3>
                   <p className="text-sm text-gray-600">{heroe.name}</p>
                 </div>
-                <Badge className="text-xs bg-green-100 text-green-800 border-green-200">{heroe.category}</Badge>
+                <Badge className={
+                                cn(
+                                    "text-xs ",
+                                    heroe.category === "Hero"
+                                    ? "bg-green-100 text-green-800 border-green-800"
+                                    : "bg-red-200 text-red-500 border-red-700"
+                                 )
+                                
+                }>{heroe.category}</Badge>
               </div>
               <Badge variant="outline" className="w-fit text-xs">
                 {heroe.team}
