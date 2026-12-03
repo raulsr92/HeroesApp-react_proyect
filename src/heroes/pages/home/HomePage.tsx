@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { useQuery}  from '@tanstack/react-query'
 import { useSearchParams } from "react-router"
+import useHeroSummary from '@/heroes/hooks/useHeroSummary'
+import usePaginatedHero from '@/heroes/hooks/usePaginatedHero'
 
 import {
   Heart,
@@ -11,8 +12,6 @@ import HeroStats from "@/heroes/components/HeroStats"
 import HeroGrid from "@/heroes/components/HeroGrid"
 import CustomPagination from "@/components/custom/CustomPagination"
 import CustomBreadcrumbs from "@/components/custom/CustomBreadcrumbs"
-import { getHeroesByPageAction } from "@/heroes/actions/get-heroes-by-page.action"
-import { getSummaryAction } from '@/heroes/actions/get-summary.action'
 
 const HomePage =() => {
 
@@ -22,14 +21,11 @@ const HomePage =() => {
 
     //--Atrapar searchParam de la URL
         const activeTab = searchParams.get("tab")  || "all"
-
         //Clase 198 paginación
-        const page = searchParams.get("page")  || "1"
-
-        const limit = searchParams.get("limit") || "6"
+          const page = searchParams.get("page")  || "1"
+          const limit = searchParams.get("limit") || "6"
 
     //--Validaciones
-
       //-----Validar que el searchParam "tab" sea un valor válido (si esque se manipula la URL)
         const selectedTab = useMemo(()=>{
           const validTabs = ['all','favorites','heroes','villains'];
@@ -41,7 +37,6 @@ const HomePage =() => {
     //--Método para cambiar la searchParam necesaria solamente
 
         const handleSearchParams = ( serachParam:string, newValue:string) =>{
-
           setSearchParams((searchParams) => {
             searchParams.set(serachParam, newValue);
           return searchParams;
@@ -49,27 +44,13 @@ const HomePage =() => {
         }
 
   // Consumir datos de API con useQuery de Tanstack 
-
-    //Consumo 1 : Data de héroes
-      const {data:heroesResponse} = useQuery({
-          queryKey:['heroes', {page, limit} ],
-
-          queryFn: ()=> getHeroesByPageAction(Number(page), Number(limit)),
-          staleTime: 1000 * 60 * 5 //5 minutos
-      })
-      //console.log(heroesResponse)
-
-    //Consumo 2 : Data de resumen de héroes
-
-      const {data:summary} = useQuery(
-        {
-          queryKey:['summary-information'],
-          queryFn: ()=> getSummaryAction(),
-          staleTime: 1000*60*5 //  5 minutos
-
-        }
-      )
-
+  
+    //CONSUMO 1: Data de héroes (a través de customHook usePaginatedHero )
+      const {data:heroesResponse} = usePaginatedHero(page, limit);
+      
+    //CONSUMO 2: Data de resumen de héroes (a través de customHook useHeroSummary)
+      const {data:summary}  = useHeroSummary();
+ 
   return (
     <>
 
@@ -108,7 +89,7 @@ const HomePage =() => {
                 Favorites (3)
               </TabsTrigger>
 
-              <TabsTrigger value="heroes" onClick={()=>{ handleSearchParams("tab", "heroes")}}>Heroes ({summary?.totalHeroes})</TabsTrigger>
+              <TabsTrigger value="heroes" onClick={()=>{ handleSearchParams("tab", "heroes")}}>Heroes ({summary?.heroCount})</TabsTrigger>
               <TabsTrigger value="villains" onClick={()=>{ handleSearchParams("tab", "villains") }}>Villains ({summary?.villainCount})</TabsTrigger>
             </TabsList>
 
