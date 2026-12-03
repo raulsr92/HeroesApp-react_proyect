@@ -12,6 +12,7 @@ import HeroGrid from "@/heroes/components/HeroGrid"
 import CustomPagination from "@/components/custom/CustomPagination"
 import CustomBreadcrumbs from "@/components/custom/CustomBreadcrumbs"
 import { getHeroesByPageAction } from "@/heroes/actions/get-heroes-by-page.action"
+import { getSummaryAction } from '@/heroes/actions/get-summary.action'
 
 const HomePage =() => {
 
@@ -49,16 +50,25 @@ const HomePage =() => {
 
   // Consumir datos de API con useQuery de Tanstack 
 
-    const {data:heroesResponse} = useQuery({
-        queryKey:['heroes', {page, limit} ],
+    //Consumo 1 : Data de héroes
+      const {data:heroesResponse} = useQuery({
+          queryKey:['heroes', {page, limit} ],
 
-        queryFn: ()=> getHeroesByPageAction(Number(page), Number(limit)),
-        staleTime: 1000 * 60 * 5 //5 minutos
-    })
+          queryFn: ()=> getHeroesByPageAction(Number(page), Number(limit)),
+          staleTime: 1000 * 60 * 5 //5 minutos
+      })
+      //console.log(heroesResponse)
 
+    //Consumo 2 : Data de resumen de héroes
 
-    
-    console.log(heroesResponse)
+      const {data:summary} = useQuery(
+        {
+          queryKey:['summary-information'],
+          queryFn: ()=> getSummaryAction(),
+          staleTime: 1000*60*5 //  5 minutos
+
+        }
+      )
 
   return (
     <>
@@ -84,7 +94,7 @@ const HomePage =() => {
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger 
                 value="all" onClick={()=>{ handleSearchParams("tab", "all") }}> 
-                All Characters (16) 
+                All Characters ({summary?.totalHeroes}) 
               </TabsTrigger>
               
               <TabsTrigger 
@@ -98,8 +108,8 @@ const HomePage =() => {
                 Favorites (3)
               </TabsTrigger>
 
-              <TabsTrigger value="heroes" onClick={()=>{ handleSearchParams("tab", "heroes")}}>Heroes (12)</TabsTrigger>
-              <TabsTrigger value="villains" onClick={()=>{ handleSearchParams("tab", "villains") }}>Villains (2)</TabsTrigger>
+              <TabsTrigger value="heroes" onClick={()=>{ handleSearchParams("tab", "heroes")}}>Heroes ({summary?.totalHeroes})</TabsTrigger>
+              <TabsTrigger value="villains" onClick={()=>{ handleSearchParams("tab", "villains") }}>Villains ({summary?.villainCount})</TabsTrigger>
             </TabsList>
 
             {/* Contenido */}
