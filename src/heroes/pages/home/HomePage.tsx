@@ -24,6 +24,8 @@ const HomePage =() => {
         //Clase 198 paginación
           const page = searchParams.get("page")  || "1"
           const limit = searchParams.get("limit") || "6"
+        //Clase 202 Paginar por categoría
+          const category = searchParams.get("category") || "all"
 
     //--Validaciones
       //-----Validar que el searchParam "tab" sea un valor válido (si esque se manipula la URL)
@@ -33,20 +35,29 @@ const HomePage =() => {
           return validTabs.includes(activeTab)? activeTab:'all' ;
          },[activeTab])
 
+      //-----Validar que el searchParam "category" sea un valor válido (si esque se manipula la URL)
+
+         const selectedCat = useMemo(()=>{
+
+            const validCategories = ['all','hero','villain'];
+
+            return validCategories.includes(category)?category:'all'
+
+         },[category])
       
     //--Método para cambiar la searchParam necesaria solamente
 
-        const handleSearchParams = ( serachParam:string, newValue:string) =>{
-          setSearchParams((searchParams) => {
-            searchParams.set(serachParam, newValue);
-          return searchParams;
-          });
-        }
+        // const handleSearchParams = ( serachParam:string, newValue:string) =>{
+        //   setSearchParams((searchParams) => {
+        //     searchParams.set(serachParam, newValue);
+        //   return searchParams;
+        //   });
+        // }
 
   // Consumir datos de API con useQuery de Tanstack 
   
     //CONSUMO 1: Data de héroes (a través de customHook usePaginatedHero )
-      const {data:heroesResponse} = usePaginatedHero(page, limit);
+      const {data:heroesResponse} = usePaginatedHero(page, limit, selectedCat);
       
     //CONSUMO 2: Data de resumen de héroes (a través de customHook useHeroSummary)
       const {data:summary}  = useHeroSummary();
@@ -74,7 +85,14 @@ const HomePage =() => {
 
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger 
-                value="all" onClick={()=>{ handleSearchParams("tab", "all") }}> 
+                value="all" 
+                  onClick={()=>setSearchParams((prevParam)=>{
+                    prevParam.set("tab", "all")
+                    prevParam.set("category", "all")
+                    prevParam.set("page","1")
+                    return prevParam
+                })}                
+                > 
                 All Characters ({summary?.totalHeroes}) 
               </TabsTrigger>
               
@@ -89,8 +107,29 @@ const HomePage =() => {
                 Favorites (3)
               </TabsTrigger>
 
-              <TabsTrigger value="heroes" onClick={()=>{ handleSearchParams("tab", "heroes")}}>Heroes ({summary?.heroCount})</TabsTrigger>
-              <TabsTrigger value="villains" onClick={()=>{ handleSearchParams("tab", "villains") }}>Villains ({summary?.villainCount})</TabsTrigger>
+              <TabsTrigger value="heroes" 
+                  onClick={()=>setSearchParams((prevParam)=>{
+                    prevParam.set("tab", "heroes")
+                    prevParam.set("category", "hero")
+                    prevParam.set("page","1")
+                    return prevParam
+                })}
+                  
+                  >
+                    Heroes ({summary?.heroCount})
+                  </TabsTrigger>
+              
+              <TabsTrigger value="villains" 
+                  onClick={()=>setSearchParams((prevParam)=>{
+                    prevParam.set("tab", "villains")
+                    prevParam.set("category", "villain")
+                    prevParam.set("page","1")
+                    return prevParam
+                })}
+                  
+              >
+                Villains ({summary?.villainCount})
+              </TabsTrigger>
             </TabsList>
 
             {/* Contenido */}
@@ -111,14 +150,14 @@ const HomePage =() => {
               {/* Tab 3 */}
                 <TabsContent value="heroes">
                   {/* Mostrar todos los héroes */}
-                    <h1> Mis héroes</h1>
+                    <HeroGrid heroesArray={heroesResponse?.heroes ?? []}/>
                     <HeroGrid/>
                 </TabsContent>
 
               {/* Tab 4 */}
                 <TabsContent value="villains">
                   {/* Mostrar todos los villanos */}
-                    <h1> Mis Villanos</h1>
+                    <HeroGrid heroesArray={heroesResponse?.heroes ?? []}/>
                     <HeroGrid/>
                 </TabsContent>
           </Tabs>
