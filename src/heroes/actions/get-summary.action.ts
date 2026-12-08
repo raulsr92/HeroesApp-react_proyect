@@ -8,5 +8,6 @@ export const getSummaryAction = async():Promise<SummaryInformationResponse>=>{
 
 
     return data;
+    
 }
 

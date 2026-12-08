@@ -29,7 +29,7 @@ export const getHeroesByPageAction = async (
             }
         );
 
-    //-----Transformar la propiedad image de ladat arecibida de la petición
+    //-----Transformar la propiedad image de la data recibida de la petición
         const heroes = data.heroes.map((hero)=> (
             {
             ...hero, 
