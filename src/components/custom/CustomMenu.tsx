@@ -16,14 +16,12 @@ const CustomMenu = () => {
     //console.log({pathname})
 
     const isActive = (path:string)=>{
-
         return path===pathname
-
     }    
 
   return (
     <>
-        <NavigationMenu>
+        <NavigationMenu className="py-5">
         <NavigationMenuList>
 
             {/* Home */}  
