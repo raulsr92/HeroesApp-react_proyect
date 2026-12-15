@@ -1,9 +1,9 @@
-import { createContext, useState, type PropsWithChildren } from "react";
+import { createContext, useEffect, useState, type PropsWithChildren } from "react";
 import type { Hero } from "../types/hero.interface";
 
-// Interface del contexto
+// 1° Interface del contexto
 
-    interface FavoriteHeroContext{
+    interface FavoriteHeroContextProps{
         //State
         favorites: Hero[];
         favoritesCount: number;
@@ -12,41 +12,70 @@ import type { Hero } from "../types/hero.interface";
         toggleFavorite: (hero: Hero) => void
     }
 
-// Creación de contexto
-    export const FavoriteHeroContext = createContext( {} as FavoriteHeroContext)
+// 2° Creación de contexto
+    // eslint-disable-next-line react-refresh/only-export-components
+    export const FavoriteHeroContext = createContext( {} as FavoriteHeroContextProps)
 
-// Componente
+// 4° Guardar array de favoritos en Local Storage
 
-export const FavoriteHeroProvider = ({children}:PropsWithChildren) => {
+    const getFavoritesFromLocalStorage = ():Hero[]=>{
 
-    //Estado 
-        const [favorites, setFavorites] = useState<Hero[]>([])
+        const favorites = localStorage.getItem('favorites')
 
-    //Métodos
+        return favorites ? JSON.parse(favorites) : [];
+    }
 
-        const toggleFavorite = (hero:Hero)=>{
+// 3° Componente provider
 
-            const heroExist = favorites.find((h)=> h.id === hero.id)
+    export const FavoriteHeroProvider = ({children}:PropsWithChildren) => {
+        //Estado 
+            const [favorites, setFavorites] = useState<Hero[]>(getFavoritesFromLocalStorage())
+        //Métodos
+            const toggleFavorite = (hero:Hero)=>{
 
-            if (heroExist) {  
-                const newFavorites = favorites.filter((h)=> h.id != heroExist.id)
-                
-                setFavorites(newFavorites)
+                const heroExist = favorites.find((h)=> h.id === hero.id)
+
+                if (heroExist) {  
+                    //Eliminar heroe del array
+                      const newFavorites = favorites.filter((h)=> h.id !== heroExist.id)   
+                    //Actualizar la variable de estado   
+                      setFavorites(newFavorites)
+                }
+                else{
+                    //Agregar heroe al array (actualizando variable de estado)
+                      setFavorites(
+                        prev => [...prev, hero]
+                      )
+                }
             }
-            else{
-                setFavorites(
-                    prev => [...prev, hero]
-                )
+
+            const isFavorite = (hero:Hero):boolean=>{
+                const heroExist = favorites.some((h)=> h.id === hero.id)
+                return heroExist  
             }
 
-        }
+        //Actualizar Local Storage
+
+            useEffect(()=>{
+
+                //Guardar en local storage
+                  localStorage.setItem('favorites',JSON.stringify(favorites) )
+
+            },[favorites])
 
 
-  return (
-    <FavoriteHeroContext>
-
-        {children}
-
-    </FavoriteHeroContext>
-  )
-}
+    return (
+        <FavoriteHeroContext value={  //valores que va a compartir el contexto
+            {
+               //State
+                 favorites: favorites,
+                 favoritesCount: favorites.length,
+               //Methods
+                 isFavorite: isFavorite,
+                 toggleFavorite: toggleFavorite
+            }
+        }>
+            {children}
+        </FavoriteHeroContext>
+    )
+    }
