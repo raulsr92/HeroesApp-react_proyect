@@ -1,6 +1,7 @@
 import {
   Heart, Zap, Eye, Brain, Gauge, Shield,
 } from "lucide-react"
+import { use } from "react"
 import { useNavigate } from "react-router"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import type { Hero } from "../types/hero.interface"
 import { cn } from "cn"
+import { FavoriteHeroContext } from "../context/FavoriteHeroContext"
 
 interface Props{
 
@@ -16,12 +18,15 @@ interface Props{
 
 const HeroGridCard = ({heroe}:Props) => {
 
-  const navigate = useNavigate();
+  //Uso de Contexto FavoriteHeroContext
+    const {isFavorite, toggleFavorite} = use(FavoriteHeroContext)
 
-  const handleClick= ()=>{
 
-    navigate(`/heroes/${heroe.slug}`)
-  }
+    const navigate = useNavigate();
+
+    const handleClick= ()=>{
+      navigate(`/heroes/${heroe.slug}`)
+    }
 
   return (
     <>
@@ -63,8 +68,20 @@ const HeroGridCard = ({heroe}:Props) => {
               </Badge>
 
               {/* Favorite button */}
-              <Button size="sm" variant="ghost" className="absolute bottom-3 right-3 bg-white/90 hover:bg-white">
-                <Heart className="h-4 w-4 fill-red-500 text-red-500" />
+              <Button 
+                  onClick={()=>{toggleFavorite(heroe)}}
+                  size="sm" 
+                  variant="ghost" 
+                  className="absolute bottom-3 right-3 bg-white/90 hover:bg-white"
+              >
+                <Heart 
+                  className={ cn(
+                                  "h-4 w-4  ",
+                                  isFavorite(heroe)?"fill-red-500 text-red-500":"fill-gray-400 text-gray-400"
+                                )
+                            }
+                />
+
               </Button>
 
               {/* View details button */}

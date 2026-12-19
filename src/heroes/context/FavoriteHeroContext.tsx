@@ -16,7 +16,7 @@ import type { Hero } from "../types/hero.interface";
     // eslint-disable-next-line react-refresh/only-export-components
     export const FavoriteHeroContext = createContext( {} as FavoriteHeroContextProps)
 
-// 4° Guardar array de favoritos en Local Storage
+// 4° Traer el array de favoritos del Local Storage
 
     const getFavoritesFromLocalStorage = ():Hero[]=>{
 
@@ -40,12 +40,15 @@ import type { Hero } from "../types/hero.interface";
                       const newFavorites = favorites.filter((h)=> h.id !== heroExist.id)   
                     //Actualizar la variable de estado   
                       setFavorites(newFavorites)
+                      console.log(`Se eliminó a ${hero.alias} a lista de Fav`)
                 }
                 else{
                     //Agregar heroe al array (actualizando variable de estado)
                       setFavorites(
                         prev => [...prev, hero]
                       )
+                      console.log(`Se agregó a ${hero.alias} a lista de Fav`)
+
                 }
             }
 
