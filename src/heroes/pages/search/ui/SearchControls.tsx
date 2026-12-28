@@ -8,8 +8,39 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useRef } from "react"
+import { useSearchParams } from "react-router"
 
 const SearchControls = () => {
+
+  // useSearchParams (react router para query parameters)
+      const [searchParams, setSearchParams ] = useSearchParams()
+
+  //Referencia al input con hook useRef
+    const inputRef = useRef<HTMLInputElement>(null)
+
+  // Métodos
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>)=>{
+
+      if (event.key === 'Enter') {
+
+        //Capturar lo que viene del INPUT usando el useRef
+          const value = inputRef.current?.value.toLowerCase() ?? ""
+
+        //Agregar a la URL el search param que viene de lo escrito en el INPUT
+
+          setSearchParams((prev)=>{
+            prev.set("name", value)
+
+            return prev
+          })
+
+
+      }
+
+    }
+
   return (
 
     <>
@@ -17,7 +48,13 @@ const SearchControls = () => {
             {/* Search */}
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <Input placeholder="Search heroes, villains, powers, teams..." className="pl-12 h-12 text-lg bg-white" />
+              <Input 
+                ref={inputRef}
+                onKeyDown={handleKeyDown}
+                defaultValue={searchParams.get("name")?? ""}
+                placeholder="Search heroes, villains, powers, teams..." 
+                className="pl-12 h-12 text-lg bg-white" 
+              />
             </div>
 
             {/* Action buttons */}
