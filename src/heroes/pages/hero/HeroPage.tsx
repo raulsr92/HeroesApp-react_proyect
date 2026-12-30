@@ -14,7 +14,7 @@ const HeroPage = () => {
 
     const {idSlug = " "} = useParams();
   
-  // Consumir datos de API con useQuery de Tanstack 
+  // Consumir datos de API con useQuery de Tanstack (como argumento usa lo traido de la URL con useParams)
     
     const {data:heroResponse, isError} = useHeroPage(idSlug);
   
